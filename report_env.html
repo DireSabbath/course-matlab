@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>环境监测系统的数据分析与可视化</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<h1>环境监测系统的数据分析与可视化</h1>
+<div class="sub">学号：2025302132254　　姓名：马天陈</div>
+
+<h2>一、数据准备</h2>
+<pre>clc; clear; close all;
+rng(2026);
+
+day = 1:30;                                                  % 日期序号，天
+Ttrue     = 25 + 5*sin(2*pi*(day-5)/30) + 1.5*randn(1,30);   % 真实平均气温 ℃
+Tmeasured = Ttrue + 0.4 + 0.8*randn(1,30);                   % 传感器测量气温 ℃
+E     = 10 + 1.2*Ttrue + 2*randn(1,30);                      % 每日设备耗电量 kWh
+error = Tmeasured - Ttrue;                                   % 传感器测量误差 ℃</pre>
+
+<h2>二、任务一：环境温度数据统计与判断</h2>
+<pre>% 1~2. 统计量与极值日期
+Tmean = mean(Ttrue);  Tmax = max(Ttrue);  Tmin = min(Ttrue);
+[~, idxMax] = max(Ttrue);
+
+% 3. 高温日：逻辑索引 + 计数
+hot  = Ttrue &gt; 28;
+nhot = sum(hot);
+
+% 4. 按高温日数量分级
+if nhot &lt;= 5
+    level = '高温较少';
+elseif nhot &lt;= 12
+    level = '高温适中';
+else
+    level = '高温较多';
+end
+
+% 5. 输出统计结果
+fprintf('参考气温平均值 : %.2f ℃\n', Tmean);
+fprintf('参考气温最高值 : %.2f ℃（第 %d 天）\n', Tmax, idxMax);
+fprintf('参考气温最低值 : %.2f ℃（第 %d 天）\n', Tmin, day(Ttrue == Tmin));
+fprintf('高温日(&gt;28℃)数量 : %d 天\n', nhot);
+fprintf('高温日期序号   : %s\n', mat2str(day(hot)));
+fprintf('本月高温情况判断 : %s\n', level);</pre>
+<pre class="out">参考气温平均值 : 25.08 ℃
+参考气温最高值 : 32.57 ℃（第 14 天）
+参考气温最低值 : 17.79 ℃（第 27 天）
+高温日(&gt;28℃)数量 : 10 天
+高温日期序号   : [6 8 9 10 11 12 13 14 16 17]
+本月高温情况判断 : 高温适中</pre>
+<p>30 天平均气温 25.08 ℃，最高 32.57 ℃（第 14 天）、最低 17.79 ℃（第 27 天）；超过 28 ℃ 的高温日共 10 天，落在 6～12 天区间，判定为“高温适中”。</p>
+
+<h2>三、任务二：温度变化趋势可视化</h2>
+<pre>figure('Color','w','Position',[100 100 820 430]);
+plot(day, Ttrue, '-o', 'LineWidth', 1.6, 'MarkerSize', 5, ...
+     'Color', [0.00 0.45 0.74], 'MarkerFaceColor', [0.00 0.45 0.74]);
+hold on;
+plot(day, Tmeasured, '-s', 'LineWidth', 1.4, 'MarkerSize', 5, ...
+     'Color', [0.85 0.33 0.10], 'MarkerFaceColor', [0.85 0.33 0.10]);
+yline(28, '--k', '高温阈值 28℃', 'LineWidth', 1.4);      % 28℃ 水平阈值线
+hold off; grid on; box on;
+xlim([1 30]);
+xlabel('日期序号 day / 天'); ylabel('气温 / ℃');
+title('连续30天环境温度变化趋势');
+legend({'参考气温 T_{true}', '传感器测量气温 T_{measured}'}, 'Location', 'northwest');
+exportgraphics(gcf, 'out/fig1_temperature.png', 'Resolution', 200);</pre>
+<figure>
+  <img src="out/fig1_temperature.png" alt="温度变化趋势">
+  <figcaption>图 1　连续 30 天参考气温与传感器测量气温的变化趋势</figcaption>
+</figure>
+<p>两条曲线形状一致，呈单峰正弦型周期变化；传感器曲线整体高约 0.4 ℃ 且局部起伏更大，说明存在恒定正偏差与更大的随机波动。第 6～17 天曲线反复穿越 28 ℃ 阈值线，与任务一统计的 10 个高温日一致。</p>
+
+<h2>四、任务三：传感器测量误差分析</h2>
+<pre>errMean = mean(error);            % 平均误差（系统偏差）
+errStd  = std(error);             % 样本标准差（随机波动）
+MAE     = mean(abs(error));       % 平均绝对误差
+RMSE    = sqrt(mean(error.^2));   % 均方根误差
+
+figure('Color','w','Position',[100 100 820 430]);
+histogram(error, 'BinWidth', 0.5, 'FaceColor', [0.30 0.60 0.85], 'EdgeColor','w');
+hold on;
+xline(0, 'r--', '零误差', 'LineWidth', 1.6);                   % 零误差参考线
+xline(errMean, ':k', sprintf('均值 %.3f', errMean), 'LineWidth', 1.4);
+hold off; grid on; box on;
+xlabel('测量误差 e / ℃'); ylabel('频数');
+title(sprintf('传感器测量误差分布（MAE = %.3f ℃, RMSE = %.3f ℃）', MAE, RMSE));
+exportgraphics(gcf, 'out/fig2_error_hist.png', 'Resolution', 200);</pre>
+<table>
+<tr><th style="width:34%">误差指标</th><th style="width:22%">数值</th><th>含义</th></tr>
+<tr><td>平均误差 mean(e)</td><td class="n">+0.4115 ℃</td><td>系统性正偏差，测量值整体偏高</td></tr>
+<tr><td>样本标准差 std(e)</td><td class="n">0.7710 ℃</td><td>随机误差的离散程度</td></tr>
+<tr><td>平均绝对误差 MAE</td><td class="n">0.6815 ℃</td><td>单次测量误差的平均绝对幅度</td></tr>
+<tr><td>均方根误差 RMSE</td><td class="n">0.8626 ℃</td><td>对大误差更敏感的综合精度指标</td></tr>
+</table>
+<figure>
+  <img src="out/fig2_error_hist.png" alt="误差直方图">
+  <figcaption>图 2　传感器测量误差的直方分布（红色虚线为零误差参考线）</figcaption>
+</figure>
+<p>误差均值 +0.41 ℃ 与数据中人为加入的 +0.4 ℃ 偏差吻合，可作为标定修正量直接从读数中扣除；标准差 0.77 ℃ 反映随机波动水平。RMSE 比 MAE 大 27%，说明存在少量较大误差，仅用标准差评价精度会低估尾部风险。</p>
+
+<h2>五、任务四：温度与设备耗电量关系分析</h2>
+<pre>p    = polyfit(Ttrue, E, 1);            % 一次拟合，E = a*T + b
+xx   = linspace(min(Ttrue), max(Ttrue), 100);
+Efit = polyval(p, xx);                  % 拟合直线
+R    = corrcoef(Ttrue, E);  r = R(1,2); % 相关系数
+E30  = polyval(p, 30);                  % 30℃ 时的预测值
+
+SSres = sum((E - polyval(p, Ttrue)).^2);
+SStot = sum((E - mean(E)).^2);
+R2    = 1 - SSres/SStot;                % 决定系数
+
+fprintf('拟合直线 : E = %.4f*T %+.4f  (kWh)\n', p(1), p(2));
+fprintf('相关系数 r : %.4f\n', r);
+fprintf('决定系数 R^2 : %.4f\n', R2);
+fprintf('气温 30℃ 时预测日耗电量 : %.2f kWh\n', E30);
+
+% 绘图：散点 + 拟合直线 + 预测点
+figure('Color','w','Position',[100 100 820 430]);
+scatter(Ttrue, E, 55, 'filled', 'MarkerFaceColor', [0.20 0.45 0.70], ...
+        'MarkerEdgeColor', 'k');
+hold on;
+plot(xx, Efit, '-r', 'LineWidth', 2);
+plot(30, E30, 'p', 'MarkerSize', 16, 'MarkerFaceColor', [0.95 0.75 0.10], ...
+     'MarkerEdgeColor', 'k');
+hold off; grid on; box on;
+xlabel('参考气温 T / ℃'); ylabel('日耗电量 E / kWh');
+title(sprintf('气温与设备耗电量关系（E = %.3fT %+.3f, r = %.3f）', p(1), p(2), r));
+legend({'观测点', '一次拟合直线', sprintf('30℃ 预测 %.2f kWh', E30)}, 'Location','northwest');
+exportgraphics(gcf, 'out/fig3_fit.png', 'Resolution', 200);</pre>
+<pre class="out">拟合直线 : E = 1.1501*T +11.2717  (kWh)
+相关系数 r : 0.8935
+决定系数 R^2 : 0.7984
+气温 30℃ 时预测日耗电量 : 45.77 kWh</pre>
+<figure>
+  <img src="out/fig3_fit.png" alt="气温-耗电量拟合">
+  <figcaption>图 3　参考气温与日耗电量的散点图及一次拟合直线</figcaption>
+</figure>
+<p>拟合模型 E = 1.1501·T + 11.2717，气温每升高 1 ℃ 日耗电量平均增加 1.15 kWh。r = 0.8935 为强正相关，R² = 0.7984 说明气温可解释约 80% 的耗电量变化。代入 T = 30 ℃ 得预测日耗电量 <b>45.77 kWh</b>（属区间内插，可信度较高）。</p>
+
+<h2>六、结论</h2>
+<ol>
+<li>30 天平均气温 25.08 ℃，最高 32.57 ℃（第 14 天）、最低 17.79 ℃（第 27 天）；高温日 10 天，判定“高温适中”。</li>
+<li>传感器存在 +0.41 ℃ 系统偏差与 0.77 ℃ 随机波动，MAE 0.68 ℃、RMSE 0.86 ℃；建议先扣除零点偏差，再通过重复测量平均进一步抑制随机误差。</li>
+<li>耗电量与气温强正相关：E = 1.1501·T + 11.27，r = 0.89、R² = 0.80；30 ℃ 时预测日耗电量 45.77 kWh。</li>
+</ol>
+
+</body>
+</html>
