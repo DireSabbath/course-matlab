@@ -1,11 +1,14 @@
-# MATLAB Coursework
+> [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Português](README.pt.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
 
-MATLAB の課題：クラス演習と環境モニター。
+# matlab-hw
 
-**状態:** 利用可能
+MATLAB の授業課題。
 
-詳細は [README.md](README.md) を参照してください。
+| ファイル | 内容 |
+|---|---|
+| `class_exercises.m` | クラスとオブジェクトの演習 |
+| `env_monitor.m` | 環境モニタリングのシミュレーション |
+| `report_class.html` / `report_env.html` | 生成された実験レポート |
+| `report.css` | レポートのスタイル |
 
----
-
-> [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Português](README.pt.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
+`out/` はレンダリング結果であり、リポジトリには含めません。

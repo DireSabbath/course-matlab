@@ -1,11 +1,14 @@
-# MATLAB Coursework
+> [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Português](README.pt.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
 
-MATLAB-Kursarbeit: Klassenübungen und ein Umgebungsmonitor.
+# matlab-hw
 
-**Status:** Verfügbar
+Übungsaufgaben zum MATLAB-Kurs.
 
-Die vollständige Dokumentation steht in [README.md](README.md).
+| Datei | Inhalt |
+|---|---|
+| `class_exercises.m` | Übungen zu Klassen und Objekten |
+| `env_monitor.m` | Simulation einer Umweltüberwachung |
+| `report_class.html` / `report_env.html` | Erzeugte Laborberichte |
+| `report.css` | Gestaltung der Berichte |
 
----
-
-> [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [日本語](README.ja.md) | [Português](README.pt.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Русский](README.ru.md) | [Italiano](README.it.md)
+`out/` enthält gerenderte Artefakte und wird nicht versioniert.
